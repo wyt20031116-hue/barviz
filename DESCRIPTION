@@ -23,7 +23,7 @@ Description: Provides bar-based ridgeline plots, violin plots,
     The plotting functions are built using the grammar of
     graphics and allow users to customize treatment order,
     spacing, colors, and treatment labels.
-License: What license is it under?
+License: MIT + file LICENSE
 Imports:
     ggplot2 (>= 4.0.0),
     grid,

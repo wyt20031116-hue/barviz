@@ -33,8 +33,9 @@ resolve_palette <- function(n, colors = NULL) {
   rep(colors, length.out = n)
 }
 
+
 # Validate NMA ranking probability data
-validate_data <- function(data, tol = 1e-6) {
+validate_data <- function(data, tol = 1e-3) {
 
   # 1. Check data type
   if (!is.data.frame(data) || nrow(data) == 0L) {
@@ -70,12 +71,16 @@ validate_data <- function(data, tol = 1e-6) {
          call. = FALSE)
   }
 
-  # 6. Check probabilities
+  # 6. Check numeric values and probability range
   if (!is.numeric(data$prob) ||
-      any(!is.finite(data$prob)) ||
-      any(data$prob < 0 | data$prob > 1)) {
-    stop("Probabilities must be numeric and between 0 and 1.",
+      any(!is.finite(data$prob))) {
+    stop("Values must be numeric and finite.",
          call. = FALSE)
+  }
+
+  if (any(data$prob < 0 | data$prob > 1)) {
+    warning("Some values are outside the probability range [0, 1].",
+            call. = FALSE)
   }
 
   # 7. Check duplicate treatment-rank pairs
@@ -86,7 +91,7 @@ validate_data <- function(data, tol = 1e-6) {
 
   # 8. Check completeness
   if (nrow(data) != J^2) {
-    stop("Each treatment must have a probability for every rank.",
+    stop("Each treatment must have a value for every rank.",
          call. = FALSE)
   }
 
@@ -98,8 +103,8 @@ validate_data <- function(data, tol = 1e-6) {
   )
 
   if (any(abs(treatment_sums - 1) > tol)) {
-    stop("Probabilities must sum to 1 for each treatment.",
-         call. = FALSE)
+    warning("Values do not sum to 1 for each treatment.",
+            call. = FALSE)
   }
 
   # 10. Check probability sums by rank
@@ -110,13 +115,12 @@ validate_data <- function(data, tol = 1e-6) {
   )
 
   if (any(abs(rank_sums - 1) > tol)) {
-    stop("Probabilities must sum to 1 for each rank.",
-         call. = FALSE)
+    warning("Values do not sum to 1 for each rank.",
+            call. = FALSE)
   }
 
   invisible(TRUE)
 }
-
 
 
 prepare_data <- function(data, order = NULL) {
@@ -188,8 +192,6 @@ prepare_data <- function(data, order = NULL) {
 }
 
 
-
-
 prepare_guides <- function(spacing, type) {
 
   # Validate spacing
@@ -256,39 +258,6 @@ prepare_arrows <- function(K) {
 }
 
 
-
-resolve_palette <- function(n, colors = NULL) {
-
-  if (is.null(colors)) {
-    colors <- Polychrome::palette36.colors(36)[-c(1, 2)]
-  }
-
-  if (!is.character(colors) ||
-      length(colors) == 0L ||
-      anyNA(colors)) {
-    stop(
-      "colors must be a non-empty character vector.",
-      call. = FALSE
-    )
-  }
-
-  tryCatch(
-    grDevices::col2rgb(colors),
-    error = function(e) {
-      stop("Invalid colors.", call. = FALSE)
-    }
-  )
-
-  if (n > length(colors)) {
-    warning(
-      "Not enough colors. Colors will be recycled.",
-      call. = FALSE
-    )
-  }
-
-  rep(colors, length.out = n)
-}
-
 probability_steps <- function(max_prob, step) {
 
   n <- max(
@@ -302,8 +271,6 @@ probability_steps <- function(max_prob, step) {
 
   seq_len(n) * step
 }
-
-
 
 
 base_rank_plot <- function(plot_data, colors = NULL) {
@@ -334,12 +301,12 @@ base_rank_plot <- function(plot_data, colors = NULL) {
       name = "Treatment",
       drop = FALSE
     ) +
-    ggplot2::coord_cartesian(
-      ylim = c(0, 1)
+    ggplot2::expand_limits(
+      y = c(0, 1)
     ) +
     ggplot2::labs(
-      x = "Rank (1 = best)",
-      y = "Posterior ranking probability"
+      x = "Rank",
+      y = "Ranking probability"
     ) +
     ggplot2::theme_minimal(base_size = 12) +
     ggplot2::theme(
@@ -390,11 +357,24 @@ default_spacing <- function(plot_data, type) {
     }
   }
 
+  # Handle non-positive spacing
+  if (min_spacing <= 0) {
+    return(0.05)
+  }
+
+  # Add padding and round down
   spacing <- floor(1.1 * min_spacing / 0.05) * 0.05
 
   # Preserve non-overlap
   if (spacing < min_spacing) {
     spacing <- ceiling(min_spacing / 0.05) * 0.05
+  }
+
+  # Round large spacing to 1 for probability data
+  if (all(plot_data$prob >= 0 & plot_data$prob <= 1) &&
+      spacing > 0.8 &&
+      min_spacing <= 1) {
+    spacing <- 1
   }
 
   spacing

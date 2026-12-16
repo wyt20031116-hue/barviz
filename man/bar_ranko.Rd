@@ -4,7 +4,15 @@
 \alias{bar_ranko}
 \title{Bar-Based Rankograms}
 \usage{
-bar_ranko(data, order = NULL, colors = NULL, nrow = NULL, ncol = NULL)
+bar_ranko(
+  data,
+  order = NULL,
+  colors = NULL,
+  nrow = NULL,
+  ncol = NULL,
+  label_size = 15,
+  label_angle = 0
+)
 }
 \arguments{
 \item{data}{A numeric matrix of ranking probabilities,
@@ -19,7 +27,8 @@ If NULL (default), the original treatment order is used.}
 
 \item{colors}{A character vector of valid R color names
 or hexadecimal color codes.
-If NULL (default), 34 colors from the Polychrome Palette36
+If NULL (default), 34 colors from Palette36 in the
+\pkg{Polychrome} package (Coombes et al., 2019)
 are used, excluding the first two colors.
 Colors are assigned sequentially according to the treatment
 order. If fewer colors than treatments are provided,
@@ -32,6 +41,12 @@ in the faceted display. Defaults to NULL.}
 in the faceted display. Defaults to NULL.
 If both nrow and ncol are NULL, the layout is automatically
 determined by ggplot2.}
+
+\item{label_size}{Font size of treatment labels, in points.
+Defaults to 15.}
+
+\item{label_angle}{Rotation angle of treatment labels,
+in degrees. Defaults to 0 (horizontal).}
 }
 \value{
 A ggplot object.
@@ -66,4 +81,14 @@ bar_ranko(P, nrow = 1)
 # Display all treatments in one column
 bar_ranko(P, ncol = 1)
 
+# Customize treatment labels
+bar_ranko(P, label_size = 12, label_angle = 45)
+}
+\references{
+Coombes KR, Brock G, Abrams ZB, Abruzzo LV (2019).
+Polychrome: Creating and Assessing Qualitative Palettes
+with Many Colors.
+\emph{Journal of Statistical Software, Code Snippets},
+90(1), 1--23.
+\doi{10.18637/jss.v090.c01}.
 }

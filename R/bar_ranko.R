@@ -14,7 +14,8 @@
 #'   If NULL (default), the original treatment order is used.
 #' @param colors A character vector of valid R color names
 #'   or hexadecimal color codes.
-#'   If NULL (default), 34 colors from the Polychrome Palette36
+#'   If NULL (default), 34 colors from Palette36 in the
+#'   \pkg{Polychrome} package (Coombes et al., 2019)
 #'   are used, excluding the first two colors.
 #'   Colors are assigned sequentially according to the treatment
 #'   order. If fewer colors than treatments are provided,
@@ -25,8 +26,20 @@
 #'   in the faceted display. Defaults to NULL.
 #'   If both nrow and ncol are NULL, the layout is automatically
 #'   determined by ggplot2.
+#' @param label_size Font size of treatment labels, in points.
+#'   Defaults to 15.
+#' @param label_angle Rotation angle of treatment labels,
+#'   in degrees. Defaults to 0 (horizontal).
 #'
 #' @return A ggplot object.
+#'
+#' @references
+#' Coombes KR, Brock G, Abrams ZB, Abruzzo LV (2019).
+#' Polychrome: Creating and Assessing Qualitative Palettes
+#' with Many Colors.
+#' \emph{Journal of Statistical Software, Code Snippets},
+#' 90(1), 1--23.
+#' \doi{10.18637/jss.v090.c01}.
 #'
 #' @examples
 #' P <- matrix(
@@ -53,6 +66,8 @@
 #' # Display all treatments in one column
 #' bar_ranko(P, ncol = 1)
 #'
+#' # Customize treatment labels
+#' bar_ranko(P, label_size = 12, label_angle = 45)
 #' @export
 
 bar_ranko <- function(
@@ -60,7 +75,9 @@ bar_ranko <- function(
     order = NULL,
     colors = NULL,
     nrow = NULL,
-    ncol = NULL
+    ncol = NULL,
+    label_size = 15,
+    label_angle = 0
 ) {
 
   # --------------------------------------------------
@@ -109,7 +126,8 @@ bar_ranko <- function(
       strip.placement = "outside",
       strip.background = ggplot2::element_blank(),
       strip.text.x.bottom = ggplot2::element_text(
-        size = 15,
+        size = label_size,
+        angle = label_angle,
         colour = "black"
       )
     )

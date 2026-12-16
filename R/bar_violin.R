@@ -21,7 +21,8 @@
 #'   Smaller values may result in overlapping bars.
 #' @param colors A character vector of valid R color names
 #'   or hexadecimal color codes.
-#'   If NULL (default), 34 colors from the Polychrome Palette36
+#'   If NULL (default), 34 colors from Palette36 in the
+#'   \pkg{Polychrome} package (Coombes et al., 2019)
 #'   are used, excluding the first two colors.
 #'   Colors are assigned sequentially according to the treatment
 #'   order. If fewer colors than treatments are provided,
@@ -35,6 +36,14 @@
 #'
 #' @return A ggplot object.
 #'
+#' @references
+#' Coombes KR, Brock G, Abrams ZB, Abruzzo LV (2019).
+#' Polychrome: Creating and Assessing Qualitative Palettes
+#' with Many Colors.
+#' \emph{Journal of Statistical Software, Code Snippets},
+#' 90(1), 1--23.
+#' \doi{10.18637/jss.v090.c01}.
+
 #' @examples
 #' P <- matrix(
 #'   c(0.6, 0.3, 0.1,
@@ -267,7 +276,7 @@ bar_violin <- function(
         c(2, 3) * guides$step
 
       minor <- data.frame(
-        x = minor_x + c(-3, 3) * guides$step,
+        x = minor_x + c(-1, 1) * 1.25 * guides$step,
         xend = minor_x,
         y = arrow_y,
         yend = arrow_y

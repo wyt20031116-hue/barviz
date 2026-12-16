@@ -35,7 +35,8 @@ Smaller values may result in overlapping bars.}
 
 \item{colors}{A character vector of valid R color names
 or hexadecimal color codes.
-If NULL (default), 34 colors from the Polychrome Palette36
+If NULL (default), 34 colors from Palette36 in the
+\pkg{Polychrome} package (Coombes et al., 2019)
 are used, excluding the first two colors.
 Colors are assigned sequentially according to the treatment
 order. If fewer colors than treatments are provided,
@@ -83,4 +84,12 @@ bar_ridge(P, label_size = 12, label_angle = 45)
 # Hide spacing arrows
 bar_ridge(P, show_arrows = FALSE)
 
+}
+\references{
+Coombes KR, Brock G, Abrams ZB, Abruzzo LV (2019).
+Polychrome: Creating and Assessing Qualitative Palettes
+with Many Colors.
+\emph{Journal of Statistical Software, Code Snippets},
+90(1), 1--23.
+\doi{10.18637/jss.v090.c01}.
 }
