@@ -8,7 +8,7 @@ The package is currently under development.
 
 ## Installation
 
-Install the development version from GitHub using `remotes::install_github()`. If `remotes` is not installed, run `install.packages("remotes")` first. The plotting implementation requires `ggplot2` version 4.0.0 or later. Load `barvis` after installation:
+Install the development version from GitHub using `remotes::install_github()`. If `remotes` is not installed, run `install.packages("remotes")` first. The plotting implementation requires `ggplot2` version 4.0.0 or later and uses `grid`, which is included with R. No additional color-palette package is required. Load `barvis` after installation:
 
 ```r
 # install.packages("remotes")
@@ -20,7 +20,7 @@ While the repository is private, installation requires repository access and Git
 
 ## Input data
 
-The recommended input is a numeric ranking probability matrix with treatments in rows and ranks in columns. For a network of J treatments, the matrix must have J rows and J columns. Row names identify treatments, and columns must be ordered from rank 1 (best) to rank J (worst). Probabilities must lie between 0 and 1, with each row and column summing to 1 within numerical tolerance.
+The recommended input is a numeric ranking probability matrix with treatments in rows and ranks in columns. For a network of J treatments, the matrix must have J rows and J columns. Row names identify treatments, and columns must be ordered from rank 1 (best) to rank J (worst). For valid ranking probability data, all entries should lie between 0 and 1, with each row and column summing to 1. The package accepts finite numeric values outside these conditions but issues warnings if entries are outside [0, 1] or if any row or column sum differs from 1 by more than 0.001. Input values are not automatically normalized. Negative values are not recommended for the bar-based ridgeline and violin plots, which are designed to represent non-negative quantities.
 
 Each entry `P[i, r]` is the probability that treatment `i` occupies rank `r`. Treatment names must be unique. For example, the following matrix represents three treatments and three possible ranks:
 
@@ -85,7 +85,7 @@ bar_ranko(P)
 
 ### Stacked bar chart
 
-Each bar corresponds to a rank, and its colored segments represent the probabilities of the individual treatments occupying that rank. The segment heights sum to 1 within each bar. Colors identify treatments rather than ranks.
+Each bar corresponds to a rank, and its colored segments represent the probabilities of the individual treatments occupying that rank. For valid ranking probability data, the segment heights sum to 1 within each bar. Colors identify treatments rather than ranks.
 
 ```r
 bar_stacked(P)
@@ -103,7 +103,7 @@ bar_ridge(P, order = c("C", "A", "B"))
 
 ### Spacing
 
-For ridgeline and violin plots, `spacing` is a finite positive numeric value specifying the distance between adjacent treatment baselines or centerlines in probability units. The default (`NULL`) determines spacing from the supplied probabilities to avoid overlapping bars. A smaller value produces a more compact arrangement but can cause adjacent distributions to overlap. A larger value separates the distributions but may make individual bars appear smaller relative to the plot. Changing spacing does not rescale the probabilities. Values in (0, 1] for ridgeline plots and (0, 2] for violin plots are generally recommended; larger finite positive values are also accepted.
+For ridgeline and violin plots, `spacing` is a finite positive numeric value specifying the distance between adjacent treatment baselines or centerlines in probability units. The default (`NULL`) determines spacing from the supplied values to avoid overlapping bars for non-negative data. A smaller value produces a more compact arrangement but can cause adjacent distributions to overlap. A larger value separates the distributions but may make individual bars appear smaller relative to the plot. Changing spacing does not rescale the probabilities. For ranking probability data, values in (0, 1] for ridgeline plots and (0, 2] for violin plots can be useful, depending on the distributions. Larger finite positive values are also accepted, including when the input contains values greater than 1.
 
 ```r
 bar_ridge(P, spacing = 0.4)
@@ -112,7 +112,7 @@ bar_violin(P, spacing = 1.0)
 
 ### Colors
 
-By default, 34 colors from the Polychrome Palette36 are used, excluding the first two colors. The default is `colors = NULL`. Custom colors can be supplied as a character vector of valid R colors, including named colors and hexadecimal color codes. Colors are assigned sequentially according to the treatment order. If fewer colors than treatments are provided, the colors are recycled and a warning is issued.
+By default (`colors = NULL`), 34 colors from Palette36 (Coombes et al., 2019) are used, excluding the first two colors. These colors are built into `barvis`, so the `Polychrome` package is not required. Custom colors can be supplied as a character vector of valid R colors, including named colors and hexadecimal color codes. Colors are assigned sequentially according to the treatment order. If fewer colors than treatments are provided, the colors are recycled and a warning is issued.
 
 ```r
 my_colors <- c("#66C2A5", "#FC8D62", "#8DA0CB")
@@ -123,11 +123,13 @@ bar_violin(P, colors = my_colors)
 
 ### Treatment labels
 
-In both ridgeline and violin plots, `label_size` controls the font size of treatment names in points (default: 15), and `label_angle` controls their rotation in degrees (default: 0, horizontal labels). For ridgeline plots these settings apply to the vertical treatment axis; for violin plots they apply to the horizontal treatment axis. Rotating labels can help accommodate longer treatment names.
+All four plotting functions support `label_size`, which controls the font size of treatment names in points (default: 15), and `label_angle`, which controls their rotation in degrees (default: 0, horizontal labels). These settings apply to the vertical treatment axis in ridgeline plots, the horizontal treatment axis in violin plots, facet labels in rankograms, and legend labels in stacked bar charts. Rotating labels can help accommodate longer treatment names.
 
 ```r
 bar_ridge(P, label_size = 12, label_angle = 0)
 bar_violin(P, label_size = 12, label_angle = 45)
+bar_ranko(P, label_size = 12, label_angle = 45)
+bar_stacked(P, label_size = 12, label_angle = 0)
 ```
 
 ### Spacing arrows
@@ -167,8 +169,8 @@ bar_ranko(P4, nrow = 2, ncol = 2)
 | `order` | Yes | Yes | Yes | Yes |
 | `colors` | Yes | Yes | Yes | Yes |
 | `spacing` | Yes | Yes | — | — |
-| `label_size` | Yes | Yes | — | — |
-| `label_angle` | Yes | Yes | — | — |
+| `label_size` | Yes | Yes | Yes | Yes |
+| `label_angle` | Yes | Yes | Yes | Yes |
 | `show_arrows` | Yes | Yes | — | — |
 | `nrow`, `ncol` | — | — | Yes | — |
 
@@ -190,28 +192,7 @@ Use `preferredDirection = 1` when larger treatment effects are preferable and `p
 
 ## Using barvis with netmeta
 
-Ranking probabilities can also be obtained from a fitted frequentist NMA object of class `netmeta`, returned by `netmeta::netmeta()`. This object contains the estimated treatment effects and information required for their uncertainty calculations. For example, if `pw` is a prepared pairwise-comparison object, `net <- netmeta::netmeta(pw, common = TRUE, random = FALSE)` fits a common-effects model. Given such a fitted object named `net`, the following code simulates treatment effects and extracts ranking probabilities for the common-effects model:
-
-```r
-set.seed(123)
-
-thetas <- netmeta:::ranksampling(
-  net,
-  nsim = 50000,
-  pooled = "common",
-  small.values = "desirable",
-  keep.samples = TRUE
-)
-
-P <- as.matrix(thetas$rank)
-
-bar_ridge(P)
-bar_violin(P)
-```
-
-Here `nsim = 50000` specifies the number of simulated treatment-effect vectors, `pooled = "common"` selects the common-effects model, and `keep.samples = TRUE` retains the simulated effects in the returned list. The `$rank` component contains ranking probabilities, not the simulated effect samples. Set `small.values = "desirable"` when smaller treatment effects are preferable or `"undesirable"` when larger effects are preferable. `set.seed()` makes the simulation reproducible under the same software and RNG settings. The ranking probability matrix has treatments in rows and ranks in columns.
-
-Because `ranksampling()` is an internal function, its interface may change across versions of `netmeta`. The public `netmeta::rankogram()` function is an alternative for extracting the same type of ranking probability matrix:
+Ranking probabilities can also be obtained from a fitted frequentist NMA object of class `netmeta`, returned by `netmeta::netmeta()`. For example, if `pw` is a prepared pairwise-comparison object, `net <- netmeta::netmeta(pw, common = TRUE, random = FALSE)` fits a common-effects model. Given such a fitted object named `net`, use the public `netmeta::rankogram()` function to obtain ranking probabilities:
 
 ```r
 set.seed(123)
@@ -229,6 +210,10 @@ P <- as.matrix(ranks$ranking.matrix.common)
 bar_ridge(P)
 bar_violin(P)
 ```
+
+Here `nsim = 50000` specifies the number of simulation repetitions. Set `small.values = "desirable"` when smaller treatment effects are preferable or `"undesirable"` when larger effects are preferable, according to the outcome definition. Setting the seed makes the simulation reproducible under the same software and RNG settings. The matrix contains treatments in rows and ranks in columns.
+
+For a fitted random-effects model, use `common = FALSE, random = TRUE` and extract `ranks$ranking.matrix.random` instead. The `netmeta` package is needed for this extraction step only, not for plotting an existing ranking probability matrix.
 
 ## Further customization and export
 
@@ -281,6 +266,10 @@ The examples use small ranking probability matrices and illustrate the available
 - Audrey Béliveau
 - Matthias Schonlau
 
+## References
+
+Coombes, K. R., Brock, G., Abrams, Z. B., and Abruzzo, L. V. (2019). Polychrome: Creating and Assessing Qualitative Palettes with Many Colors. *Journal of Statistical Software, Code Snippets*, 90(1), 1–23. [https://doi.org/10.18637/jss.v090.c01](https://doi.org/10.18637/jss.v090.c01).
+
 ## License
 
-To be determined.
+MIT License. See [LICENSE](LICENSE) for details.
