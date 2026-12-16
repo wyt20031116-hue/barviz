@@ -26,7 +26,6 @@ Description: Provides bar-based ridgeline plots, violin plots,
 License: MIT + file LICENSE
 Imports:
     ggplot2 (>= 4.0.0),
-    grid,
-    Polychrome
+    grid
 Encoding: UTF-8
 Config/roxygen2/version: 8.1.0

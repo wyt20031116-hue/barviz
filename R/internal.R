@@ -1,8 +1,26 @@
+# Default color palette
+# Based on Palette36 from Polychrome (Coombes et al., 2019),
+# excluding the first two colors.
+# DOI: 10.18637/jss.v090.c01
+
+default_palette <- c(
+  "#F6222E", "#FE00FA", "#16FF32", "#3283FE",
+  "#FEAF16", "#B00068", "#1CFFCE", "#90AD1C",
+  "#2ED9FF", "#DEA0FD", "#AA0DFE", "#F8A19F",
+  "#325A9B", "#C4451C", "#1C8356", "#85660D",
+  "#B10DA1", "#FBE426", "#1CBE4F", "#FA0087",
+  "#FC1CBF", "#F7E1A0", "#C075A6", "#782AB6",
+  "#AAF400", "#BDCDFF", "#822E1C", "#B5EFB5",
+  "#7ED7D1", "#1C7F93", "#D85FF7", "#683B79",
+  "#66B0FF", "#3B00FB"
+)
+
+
 resolve_palette <- function(n, colors = NULL) {
 
   # Use default colors if not specified
   if (is.null(colors)) {
-    colors <- Polychrome::palette36.colors(36)[-c(1, 2)]
+    colors <- default_palette
   }
 
   # Validate colors
@@ -32,7 +50,6 @@ resolve_palette <- function(n, colors = NULL) {
 
   rep(colors, length.out = n)
 }
-
 
 # Validate NMA ranking probability data
 validate_data <- function(data, tol = 1e-3) {

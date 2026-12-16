@@ -21,9 +21,9 @@
 #'   Smaller values may result in overlapping bars.
 #' @param colors A character vector of valid R color names
 #'   or hexadecimal color codes.
-#'   If NULL (default), 34 colors from Palette36 in the
-#'   \pkg{Polychrome} package (Coombes et al., 2019)
-#'   are used, excluding the first two colors.
+#'   If NULL (default), 34 colors from Palette36
+#'   (Coombes et al., 2019) are used, excluding the first
+#'   two colors.
 #'   Colors are assigned sequentially according to the treatment
 #'   order. If fewer colors than treatments are provided,
 #'   the colors are recycled and a warning is issued.
