@@ -1,22 +1,20 @@
-# barvis
+# barviz
 
 **Bar-Based Visualizations of Treatment Ranking Probabilities in Network Meta-Analysis**
 
-`barvis` is an R package for visualizing treatment ranking probabilities in network meta-analysis (NMA). It provides two bar-based visualizations, ridgeline and violin plots, alongside conventional rankograms and stacked bar charts. All four functions take the same ranking probability data as input and return `ggplot` objects that can be further customized. The two bar-based plots display the original discrete ranking probabilities without kernel density estimation or probability rescaling. The package visualizes probabilities supplied by the user; it does not fit NMA models.
+`barviz` is an R package for visualizing treatment ranking probabilities in network meta-analysis (NMA). It provides two bar-based visualizations, ridgeline and violin plots, alongside conventional rankograms and stacked bar charts. All four functions take the same ranking probability data as input and return `ggplot` objects that can be further customized. The two bar-based plots display the original discrete ranking probabilities without kernel density estimation or probability rescaling. The package visualizes probabilities supplied by the user; it does not fit NMA models.
 
 The package is currently under development.
 
 ## Installation
 
-Install the development version from GitHub using `remotes::install_github()`. If `remotes` is not installed, run `install.packages("remotes")` first. The plotting implementation requires `ggplot2` version 4.0.0 or later and uses `grid`, which is included with R. No additional color-palette package is required. Load `barvis` after installation:
+Install the development version from GitHub using `remotes::install_github()`. If `remotes` is not installed, run `install.packages("remotes")` first. The plotting implementation requires `ggplot2` version 4.0.0 or later and uses `grid`, which is included with R. No additional color-palette package is required. Load `barviz` after installation:
 
 ```r
 # install.packages("remotes")
-remotes::install_github("wyt20031116-hue/barvis", upgrade = "never")
-library(barvis)
+remotes::install_github("wyt20031116-hue/barviz", upgrade = "never")
+library(barviz)
 ```
-
-While the repository is private, installation requires repository access and GitHub authentication.
 
 ## Input data
 
@@ -112,7 +110,7 @@ bar_violin(P, spacing = 1.0)
 
 ### Colors
 
-By default (`colors = NULL`), 34 colors from Palette36 (Coombes et al., 2019) are used, excluding the first two colors. These colors are built into `barvis`, so the `Polychrome` package is not required. Custom colors can be supplied as a character vector of valid R colors, including named colors and hexadecimal color codes. Colors are assigned sequentially according to the treatment order. If fewer colors than treatments are provided, the colors are recycled and a warning is issued.
+By default (`colors = NULL`), 34 colors from Palette36 (Coombes et al., 2019) are used, excluding the first two colors. These colors are built into `barviz`, so the `Polychrome` package is not required. Custom colors can be supplied as a character vector of valid R colors, including named colors and hexadecimal color codes. Colors are assigned sequentially according to the treatment order. If fewer colors than treatments are provided, the colors are recycled and a warning is issued.
 
 ```r
 my_colors <- c("#66C2A5", "#FC8D62", "#8DA0CB")
@@ -174,7 +172,7 @@ bar_ranko(P4, nrow = 2, ncol = 2)
 | `show_arrows` | Yes | Yes | — | — |
 | `nrow`, `ncol` | — | — | Yes | — |
 
-## Using barvis with gemtc
+## Using barviz with gemtc
 
 Ranking probabilities can be obtained from an `mtc.result` object returned by `gemtc::mtc.run()`. This object contains the MCMC output from a fitted Bayesian NMA model (for example, a consistency model created with `gemtc::mtc.model()`). If `model` is your prepared model object, fitting it with `result <- gemtc::mtc.run(model)` produces the required input. Alternatively, an existing fitted result can be loaded from an RDS file. Given an `mtc.result` object named `result`, extract the ranking probabilities as follows:
 
@@ -190,7 +188,7 @@ bar_violin(P)
 
 Use `preferredDirection = 1` when larger treatment effects are preferable and `preferredDirection = -1` when smaller effects are preferable, according to the effect scale and outcome definition. The resulting matrix has treatments in rows and ranks in columns, with rank 1 denoting the most favorable rank. No transposition is required. The `gemtc` package is needed for this extraction step only, not for plotting an existing ranking probability matrix.
 
-## Using barvis with netmeta
+## Using barviz with netmeta
 
 Ranking probabilities can also be obtained from a fitted frequentist NMA object of class `netmeta`, returned by `netmeta::netmeta()`. For example, if `pw` is a prepared pairwise-comparison object, `net <- netmeta::netmeta(pw, common = TRUE, random = FALSE)` fits a common-effects model. Given such a fitted object named `net`, use the public `netmeta::rankogram()` function to obtain ranking probabilities:
 
@@ -236,7 +234,7 @@ ggplot2::ggsave(
 
 ## Documentation
 
-After installing and loading `barvis`, use the following R help commands to view the function descriptions, input requirements, and available arguments:
+After installing and loading `barviz`, use the following R help commands to view the function descriptions, input requirements, and available arguments:
 
 ```r
 ?bar_ridge
@@ -247,15 +245,15 @@ After installing and loading `barvis`, use the following R help commands to view
 
 ## Runnable examples
 
-Each plotting function includes runnable examples in its installed R help documentation. After installing and loading `barvis`, run the following commands to generate example plots without preparing your own ranking probability matrix or fitting an NMA model:
+Each plotting function includes runnable examples in its installed R help documentation. After installing and loading `barviz`, run the following commands to generate example plots without preparing your own ranking probability matrix or fitting an NMA model:
 
 ```r
-library(barvis)
+library(barviz)
 
-example("bar_ridge", package = "barvis")
-example("bar_violin", package = "barvis")
-example("bar_ranko", package = "barvis")
-example("bar_stacked", package = "barvis")
+example("bar_ridge", package = "barviz")
+example("bar_violin", package = "barviz")
+example("bar_ranko", package = "barviz")
+example("bar_stacked", package = "barviz")
 ```
 
 The examples use small ranking probability matrices and illustrate the available customization options.

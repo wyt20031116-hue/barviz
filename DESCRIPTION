@@ -1,4 +1,4 @@
-Package: barvis
+Package: barviz
 Type: Package
 Title: Bar-Based Visualizations of Treatment Ranking Probabilities
 Version: 0.0.0.9000
