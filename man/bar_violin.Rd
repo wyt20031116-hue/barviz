@@ -52,7 +52,8 @@ in degrees. Defaults to 0 (horizontal).}
 arrows and their numerical labels. Defaults to TRUE.}
 }
 \value{
-A ggplot object.
+A ggplot object that can be further customized
+  using standard ggplot2 functions.
 }
 \description{
 Visualizes posterior treatment ranking probabilities
@@ -84,6 +85,12 @@ bar_violin(P, label_size = 12, label_angle = 45)
 # Hide spacing arrows
 bar_violin(P, show_arrows = FALSE)
 
+# Customize axis titles
+bar_violin(P) +
+  ggplot2::labs(
+    x = "Treatment",
+    y = "Treatment rank"
+  )
 }
 \references{
 Coombes KR, Brock G, Abrams ZB, Abruzzo LV (2019).

@@ -34,7 +34,8 @@
 #' @param show_arrows Logical. Whether to display the spacing
 #'   arrows and their numerical labels. Defaults to TRUE.
 #'
-#' @return A ggplot object.
+#' @return A ggplot object that can be further customized
+#'   using standard ggplot2 functions.
 #'
 #' @references
 #' Coombes KR, Brock G, Abrams ZB, Abruzzo LV (2019).
@@ -68,7 +69,12 @@
 #'
 #' # Hide spacing arrows
 #' bar_ridge(P, show_arrows = FALSE)
-#'
+#' # Customize axis titles
+#' bar_ridge(P) +
+#'   ggplot2::labs(
+#'     x = "Treatment rank",
+#'     y = "Treatment"
+#'   )
 #' @export
 
 bar_ridge <- function(
@@ -337,7 +343,7 @@ bar_ridge <- function(
       clip = "on"
     ) +
     ggplot2::labs(
-      x = "Rank (1 = best)",
+      x = "Rank",
       y = NULL
     ) +
     ggplot2::theme_minimal(base_size = 12) +

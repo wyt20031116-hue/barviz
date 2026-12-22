@@ -49,7 +49,8 @@ Defaults to 15.}
 in degrees. Defaults to 0 (horizontal).}
 }
 \value{
-A ggplot object.
+A ggplot object that can be further customized
+  using standard ggplot2 functions.
 }
 \description{
 Visualizes posterior treatment ranking probabilities
@@ -83,6 +84,13 @@ bar_ranko(P, ncol = 1)
 
 # Customize treatment labels
 bar_ranko(P, label_size = 12, label_angle = 45)
+
+# Customize axis titles
+bar_ranko(P) +
+  ggplot2::labs(
+    x = "Treatment rank",
+    y = "Ranking probability"
+  )
 }
 \references{
 Coombes KR, Brock G, Abrams ZB, Abruzzo LV (2019).

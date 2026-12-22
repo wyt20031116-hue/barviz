@@ -23,7 +23,8 @@
 #'   Defaults to 15.
 #' @param label_angle Rotation angle of treatment labels,
 #'   in degrees. Defaults to 0 (horizontal).
-#' @return A ggplot object.
+#' @return A ggplot object that can be further customized
+#'   using standard ggplot2 functions.
 #'
 #' @references
 #' Coombes KR, Brock G, Abrams ZB, Abruzzo LV (2019).
@@ -57,6 +58,13 @@
 #'
 #' # Customize treatment labels
 #' bar_stacked(P, label_size = 12)
+#'
+#' # Customize axis titles
+#' bar_stacked(P) +
+#'   ggplot2::labs(
+#'     x = "Treatment rank",
+#'     y = "Ranking probability"
+#'   )
 #' @export
 
 bar_stacked <- function(

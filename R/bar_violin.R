@@ -34,7 +34,8 @@
 #' @param show_arrows Logical. Whether to display the spacing
 #'   arrows and their numerical labels. Defaults to TRUE.
 #'
-#' @return A ggplot object.
+#' @return A ggplot object that can be further customized
+#'   using standard ggplot2 functions.
 #'
 #' @references
 #' Coombes KR, Brock G, Abrams ZB, Abruzzo LV (2019).
@@ -69,6 +70,12 @@
 #' # Hide spacing arrows
 #' bar_violin(P, show_arrows = FALSE)
 #'
+#' # Customize axis titles
+#' bar_violin(P) +
+#'   ggplot2::labs(
+#'     x = "Treatment",
+#'     y = "Treatment rank"
+#'   )
 #' @export
 
 bar_violin <- function(
@@ -334,13 +341,16 @@ bar_violin <- function(
 
   p <- p +
     ggplot2::coord_cartesian(
-      ylim = c(0.5, J + 1.2),
+      ylim = c(
+        0.5,
+        J + if (show_arrows && J >= 2L) 1.8 else 0.5
+      ),
       expand = FALSE,
       clip = "on"
     ) +
     ggplot2::labs(
       x = NULL,
-      y = "Rank (1 = best)"
+      y = "Rank"
     ) +
     ggplot2::theme_minimal(base_size = 12) +
     ggplot2::theme(
