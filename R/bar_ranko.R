@@ -70,11 +70,14 @@
 #' # Customize treatment labels
 #' bar_ranko(P, label_size = 12, label_angle = 45)
 #'
-#' # Customize axis titles
+#' # Customize axis titles and font sizes
 #' bar_ranko(P) +
-#'   ggplot2::labs(
-#'     x = "Treatment rank",
-#'     y = "Ranking probability"
+#'   ggplot2::labs(x = "Treatment rank", y = "Ranking probability") +
+#'   ggplot2::theme(
+#'     axis.title.x = ggplot2::element_text(size = 22),
+#'     axis.title.y = ggplot2::element_text(size = 22),
+#'     axis.text.x = ggplot2::element_text(size = 18),
+#'     axis.text.y = ggplot2::element_text(size = 18)
 #'   )
 #' @export
 

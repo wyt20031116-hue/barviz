@@ -70,11 +70,13 @@
 #' # Hide spacing arrows
 #' bar_violin(P, show_arrows = FALSE)
 #'
-#' # Customize axis titles
+#' # Customize axis titles and font sizes
 #' bar_violin(P) +
-#'   ggplot2::labs(
-#'     x = "Treatment",
-#'     y = "Treatment rank"
+#'   ggplot2::labs(x = "Treatment", y = "Treatment rank") +
+#'   ggplot2::theme(
+#'     axis.title.x = ggplot2::element_text(size = 22),
+#'     axis.title.y = ggplot2::element_text(size = 22),
+#'     axis.text.y = ggplot2::element_text(size = 18)
 #'   )
 #' @export
 
